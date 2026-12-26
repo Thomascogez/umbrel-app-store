@@ -1,0 +1,86 @@
+manifestVersion: 1.1
+id: papershelf-bindery
+storage:
+  dataRoot: data
+category: media
+name: Bindery
+version: "1.58.0"
+tagline: Follow authors and collect their ebooks and audiobooks
+description: >-
+  Bindery is a book manager in the style of Sonarr and Radarr. Follow an author or add a book, and Bindery searches your indexers, sends the best release to your download client, checks that it is the right book and files it in your library.
+
+
+  Setup
+
+
+  **1. Create your account**
+
+
+  Open Bindery and choose a username and password. You will need them again for reading apps.
+
+
+  **2. Connect Prowlarr**
+
+
+  In Settings, Indexers, choose Add Prowlarr. Enter `http://prowlarr_server_1:9696` and the API key from Prowlarr's Settings, General page, then press Sync now.
+
+
+  **3. Connect a download client**
+
+
+  In Settings, Download Clients, add the one you installed from the Umbrel App Store:
+
+
+  - Transmission: host `transmission_server_1`, port `9091`
+
+  - qBittorrent: host `qbittorrent_server_1`, port `8080`
+
+  - SABnzbd: host `sabnzbd_web_1`, port `8080`, and the API key from SABnzbd's Config, General page
+
+
+  For qBittorrent and SABnzbd, first create a category named `books` in the client. Press Diagnose on the client in Bindery to check the connection and folders.
+
+
+  **Where files are stored**
+
+
+  - Ebooks: `Downloads/books`
+
+  - Audiobooks: `Downloads/audiobooks`
+
+  - Finished downloads are expected in `Downloads/complete`
+
+
+  **Reading apps**
+
+
+  KOReader, Moon+ Reader and other OPDS apps can browse your library at `http://umbrel.local:8797/opds` with your Bindery username and password.
+
+
+  Bindery sends one anonymous usage ping a day. You can turn it off in Settings, Logs.
+releaseNotes: ""
+
+developer: vavallee
+website: https://github.com/vavallee/bindery
+dependencies: []
+repo: https://github.com/vavallee/bindery
+support: https://github.com/vavallee/bindery/issues
+
+port: 8797
+icon: https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/web/public/icon-maskable-512.png
+gallery:
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/author-detail-desktop-dark.png
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/books-desktop-dark.png
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/authors-desktop-dark.png
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/calendar-desktop-dark.png
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/queue-desktop-dark.png
+path: ""
+
+defaultUsername: ""
+defaultPassword: ""
+
+permissions:
+  - STORAGE_DOWNLOADS
+
+submitter: Papershelf
+submission: https://github.com/vavallee/bindery

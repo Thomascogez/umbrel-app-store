@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# umbrelOS before 1.4 keeps the Downloads folder in data/storage.
+downloads="${UMBREL_ROOT}/home/Downloads"
+[[ -d "${downloads}" ]] || downloads="${UMBREL_ROOT}/data/storage/downloads"
+
+# Bindery's Diagnose check fails until these folders exist. Create any that are missing,
+# and give a root-owned folder (not its contents) to the Umbrel user so Bindery can write.
+for folder in complete books audiobooks; do
+  path="${downloads}/${folder}"
+  [[ -L "${path}" ]] && continue
+  if [[ ! -e "${path}" ]]; then
+    mkdir -p "${path}"
+    chown 1000:1000 "${path}"
+  elif [[ -d "${path}" && "$(stat -c %u "${path}")" == "0" ]]; then
+    chown 1000:1000 "${path}"
+  fi
+done

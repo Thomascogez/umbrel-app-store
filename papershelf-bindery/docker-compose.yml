@@ -1,0 +1,21 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: papershelf-bindery_server_1
+      APP_PORT: 8787
+      # Reading apps can't sign in to Umbrel. The OPDS catalogue asks for a Bindery login itself.
+      PROXY_AUTH_WHITELIST: "/opds,/opds/*"
+
+  server:
+    image: ghcr.io/vavallee/bindery:v1.58.0@sha256:9a8f4744afb360dc1702db8fba144fde5251b045eb216e4588cad94ed608f6ca
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    environment:
+      # Downloads and library share one mount, so imports can be hardlinks.
+      BINDERY_DOWNLOAD_DIR: /downloads/complete
+      BINDERY_LIBRARY_DIR: /downloads/books
+      BINDERY_AUDIOBOOK_DIR: /downloads/audiobooks
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads:/downloads
