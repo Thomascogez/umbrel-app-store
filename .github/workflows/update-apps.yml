@@ -1,19 +1,24 @@
-name: Update Bindery
+name: Update apps
 
 on:
   schedule:
     - cron: "23 5 * * *"
   workflow_dispatch:
     inputs:
+      app:
+        description: App to update
+        type: choice
+        options: [all, bindery, blood-drop]
+        default: all
       rehearse_from:
-        description: Rehearse the upgrade from this version (such as v1.57.0) without publishing
+        description: Rehearse the chosen app's upgrade from this version (such as 1.57.0) without publishing
         default: ""
 
 permissions:
   contents: write
   pull-requests: write
 
-concurrency: update-bindery
+concurrency: update-apps
 
 jobs:
   update:
@@ -22,8 +27,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        app: ${{ fromJSON((inputs.app || 'all') == 'all' && '["bindery", "blood-drop"]' || format('["{0}"]', inputs.app)) }}
         line: [minor, major]
     env:
+      APP: ${{ matrix.app }}
       LINTER_COMMIT: dad35a6b6ee5fac4f1cc33d865ebdf776b628300
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +45,7 @@ jobs:
           LINE: ${{ matrix.line }}
           REHEARSE_FROM: ${{ inputs.rehearse_from }}
         run: |
-          python3 .github/scripts/update_bindery.py "$LINE" ${REHEARSE_FROM:+--from "$REHEARSE_FROM"}
+          python3 .github/scripts/update_app.py "$APP" "$LINE" ${REHEARSE_FROM:+--from "$REHEARSE_FROM"}
           git diff
 
       # A major version waits for review, so don't test it again every day.
@@ -47,7 +54,7 @@ jobs:
         if: matrix.line == 'major' && steps.update.outputs.version
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: bindery-v${{ steps.update.outputs.version }}
+          BRANCH: ${{ matrix.app }}-v${{ steps.update.outputs.version }}
         run: echo "count=$(gh pr list --head "$BRANCH" --state all --json number --jq length)" >> "$GITHUB_OUTPUT"
 
       - name: Run Umbrel's package checker
@@ -58,36 +65,42 @@ jobs:
           git fetch -q --depth 1 https://github.com/getumbrel/umbrel-apps "$LINTER_COMMIT"
           git checkout -q FETCH_HEAD
           npm ci --ignore-scripts --no-audit --no-fund
-          node .tools/lint-apps.mjs papershelf-bindery --root "$GITHUB_WORKSPACE" --check-images
+          node .tools/lint-apps.mjs "papershelf-$APP" --root "$GITHUB_WORKSPACE" --check-images
 
       - name: Upgrade the current version on the same data
         if: steps.update.outputs.version && (steps.pr.outputs.count || '0') == '0'
         env:
           OLD_COMPOSE: ${{ steps.update.outputs.old_compose }}
           VERSION: ${{ steps.update.outputs.version }}
-        run: python3 -u .github/scripts/test_upgrade.py "$OLD_COMPOSE" "$VERSION"
+        run: python3 -u .github/scripts/test_upgrade.py "$APP" "$OLD_COMPOSE" "$VERSION"
 
       - name: Publish
         if: steps.update.outputs.version && (steps.pr.outputs.count || '0') == '0' && !inputs.rehearse_from
         env:
           GH_TOKEN: ${{ github.token }}
           LINE: ${{ matrix.line }}
+          NAME: ${{ steps.update.outputs.name }}
+          REPO: ${{ steps.update.outputs.repo }}
           CURRENT: ${{ steps.update.outputs.current }}
           VERSION: ${{ steps.update.outputs.version }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh auth setup-git
-          git add papershelf-bindery/docker-compose.yml papershelf-bindery/umbrel-app.yml
-          git commit -m "Update Bindery to $VERSION"
+          git add "papershelf-$APP/docker-compose.yml" "papershelf-$APP/umbrel-app.yml"
+          git commit -m "Update $NAME to $VERSION"
           if [ "$LINE" = minor ]; then
-            git pull --rebase origin main
-            git push origin HEAD:main
+            # The other app's update can land in between.
+            for _ in 1 2 3; do
+              git pull --rebase origin main
+              git push origin HEAD:main && exit 0
+            done
+            exit 1
           else
-            git push --force origin "HEAD:refs/heads/bindery-v$VERSION"
-            gh pr create --base main --head "bindery-v$VERSION" \
-              --title "Update Bindery to $VERSION" \
+            git push --force origin "HEAD:refs/heads/$APP-v$VERSION"
+            gh pr create --base main --head "$APP-v$VERSION" \
+              --title "Update $NAME to $VERSION" \
               --body "Major version, so it needs your review. The package check and the upgrade test from $CURRENT passed. Merging publishes it to the store.
 
-          Release notes: https://github.com/vavallee/bindery/releases/tag/v$VERSION"
+          Release notes: https://github.com/$REPO/releases/tag/v$VERSION"
           fi

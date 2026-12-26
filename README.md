@@ -11,13 +11,18 @@ A community app store for umbrelOS.
 
 In umbrelOS, open the App Store, choose **Community App Stores** from the menu, and add this repository's URL.
 
-## Update Bindery
+## Updates
 
-The [Update Bindery](.github/workflows/update-bindery.yml) workflow looks for a new stable release every day. It checks the package, then upgrades the current version on the same data and checks that the account still works. If everything passes, it publishes the update. Major versions open a pull request instead.
+The [Update apps](.github/workflows/update-apps.yml) workflow looks for new stable releases of Bindery and Blood Drop every day. It checks the package, then upgrades the current version on the same data and checks that it still works: the account for Bindery, the saved key and a sent book for Blood Drop. If everything passes, it publishes the update. Major versions open a pull request instead.
 
-To rehearse an upgrade without publishing: `gh workflow run update-bindery.yml -f rehearse_from=v1.57.0`.
+It only changes the image, the version, the release notes and links to upstream pictures. If a release needs anything else in the package, such as a new setting, or new pictures and text for Blood Drop, change that by hand.
 
-To update by hand:
+Blood Drop's release notes come from the text of the GitHub release for its tag, if there is one. Otherwise they are a link to the changes.
+
+- To look now, for example once Blood Drop's image is published: `gh workflow run update-apps.yml -f app=blood-drop`
+- To rehearse an upgrade without publishing: `gh workflow run update-apps.yml -f app=bindery -f rehearse_from=1.57.0`
+
+To update Bindery by hand:
 
 1. Read the [release notes](https://github.com/vavallee/bindery/releases) for the new version.
 2. Get its digest: `docker buildx imagetools inspect ghcr.io/vavallee/bindery:vX.Y.Z`. Use the top-level `Digest`, which covers amd64 and arm64.
