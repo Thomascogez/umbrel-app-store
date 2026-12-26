@@ -12,6 +12,12 @@ In umbrelOS, open the App Store, choose **Community App Stores** from the menu, 
 
 ## Update Bindery
 
+The [Update Bindery](.github/workflows/update-bindery.yml) workflow looks for a new stable release every day. It checks the package, then upgrades the current version on the same data and checks that the account still works. If everything passes, it publishes the update. Major versions open a pull request instead.
+
+To rehearse an upgrade without publishing: `gh workflow run update-bindery.yml -f rehearse_from=v1.57.0`.
+
+To update by hand:
+
 1. Read the [release notes](https://github.com/vavallee/bindery/releases) for the new version.
 2. Get its digest: `docker buildx imagetools inspect ghcr.io/vavallee/bindery:vX.Y.Z`. Use the top-level `Digest`, which covers amd64 and arm64.
 3. Change the tag and digest in `papershelf-bindery/docker-compose.yml`.

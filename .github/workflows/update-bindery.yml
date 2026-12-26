@@ -1,0 +1,93 @@
+name: Update Bindery
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      rehearse_from:
+        description: Rehearse the upgrade from this version (such as v1.57.0) without publishing
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: update-bindery
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        line: [minor, major]
+    env:
+      LINTER_COMMIT: dad35a6b6ee5fac4f1cc33d865ebdf776b628300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Look for a new release
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LINE: ${{ matrix.line }}
+          REHEARSE_FROM: ${{ inputs.rehearse_from }}
+        run: |
+          python3 .github/scripts/update_bindery.py "$LINE" ${REHEARSE_FROM:+--from "$REHEARSE_FROM"}
+          git diff
+
+      # A major version waits for review, so don't test it again every day.
+      - name: Look for an earlier pull request
+        id: pr
+        if: matrix.line == 'major' && steps.update.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: bindery-v${{ steps.update.outputs.version }}
+        run: echo "count=$(gh pr list --head "$BRANCH" --state all --json number --jq length)" >> "$GITHUB_OUTPUT"
+
+      - name: Run Umbrel's package checker
+        if: steps.update.outputs.version && (steps.pr.outputs.count || '0') == '0'
+        run: |
+          git init -q "$RUNNER_TEMP/umbrel-apps"
+          cd "$RUNNER_TEMP/umbrel-apps"
+          git fetch -q --depth 1 https://github.com/getumbrel/umbrel-apps "$LINTER_COMMIT"
+          git checkout -q FETCH_HEAD
+          npm ci --ignore-scripts --no-audit --no-fund
+          node .tools/lint-apps.mjs papershelf-bindery --root "$GITHUB_WORKSPACE" --check-images
+
+      - name: Upgrade the current version on the same data
+        if: steps.update.outputs.version && (steps.pr.outputs.count || '0') == '0'
+        env:
+          OLD_COMPOSE: ${{ steps.update.outputs.old_compose }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: python3 -u .github/scripts/test_upgrade.py "$OLD_COMPOSE" "$VERSION"
+
+      - name: Publish
+        if: steps.update.outputs.version && (steps.pr.outputs.count || '0') == '0' && !inputs.rehearse_from
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LINE: ${{ matrix.line }}
+          CURRENT: ${{ steps.update.outputs.current }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          git add papershelf-bindery/docker-compose.yml papershelf-bindery/umbrel-app.yml
+          git commit -m "Update Bindery to $VERSION"
+          if [ "$LINE" = minor ]; then
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            git push --force origin "HEAD:refs/heads/bindery-v$VERSION"
+            gh pr create --base main --head "bindery-v$VERSION" \
+              --title "Update Bindery to $VERSION" \
+              --body "Major version, so it needs your review. The package check and the upgrade test from $CURRENT passed. Merging publishes it to the store.
+
+          Release notes: https://github.com/vavallee/bindery/releases/tag/v$VERSION"
+          fi
