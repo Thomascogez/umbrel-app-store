@@ -7,10 +7,10 @@ name: Blood Drop
 version: "0.1.0"
 tagline: Send books from Bindery to your e-reader
 description: >-
-  Pick books from your Bindery library on your phone or computer, press Drop, and download them in your e-reader's web browser. No cable and no account on the reader.
+  Pick a book from your Bindery library on your phone or computer, press Send, and it shows up in your e-reader's web browser with a Download button. No cable, and no account on the reader.
 
 
-  Setup
+  **Setup**
 
 
   Open Blood Drop and paste your Bindery key. You find it in Bindery under Settings, General, Security.
@@ -19,7 +19,7 @@ description: >-
   **On your e-reader**
 
 
-  Open `http://umbrel.local:8798` in the reader's web browser. It goes straight to the books you dropped. If the reader can't find that address, use your Umbrel's IP address instead of `umbrel.local`.
+  Open the address that Blood Drop shows, such as `http://umbrel.lan:8798`, in the reader's web browser, and bookmark it. Kindles can't open addresses that end in `.local`. If `umbrel.lan` doesn't work on your network, use your Umbrel's IP address.
 
 
   - Kobo gets EPUBs as KEPUB, and Kindle as MOBI
@@ -28,10 +28,16 @@ description: >-
 
   - You can also add a file from your phone or computer
 
-  - Dropped books disappear after 24 hours
+  - Books leave the reader's page after 24 hours, or when you take them off
 
 
-  Anyone on your network can download the books that are currently dropped. Your library itself stays behind your Umbrel login.
+  **Share outside**
+
+
+  Make a link for someone who isn't on your network, with a code and a QR code. Blood Drop opens a temporary Cloudflare tunnel for it, which needs no account and closes when you stop sharing, or after 24 hours. Whoever has the link reaches the books you chose and nothing else. The books pass through Cloudflare on the way.
+
+
+  Anyone on your network can download the books that are on the reader's page. Your library itself stays behind your Umbrel login.
 releaseNotes: ""
 
 developer: Thomascogez
@@ -47,6 +53,8 @@ gallery:
   - https://raw.githubusercontent.com/Thomascogez/umbrel-app-store/main/papershelf-blood-drop/1.png
   - https://raw.githubusercontent.com/Thomascogez/umbrel-app-store/main/papershelf-blood-drop/2.png
   - https://raw.githubusercontent.com/Thomascogez/umbrel-app-store/main/papershelf-blood-drop/3.png
+  - https://raw.githubusercontent.com/Thomascogez/umbrel-app-store/main/papershelf-blood-drop/4.png
+  - https://raw.githubusercontent.com/Thomascogez/umbrel-app-store/main/papershelf-blood-drop/5.png
 path: ""
 
 defaultUsername: ""
