@@ -38,6 +38,9 @@ description: >-
   - SABnzbd: host `sabnzbd_web_1`, port `8080`, and the API key from SABnzbd's Config, General page
 
 
+  For Transmission, save the client, then choose Edit, clear the Download Directory field and save again. Bindery fills it with `books` when you add the client, and with that value finished downloads are never imported.
+
+
   For qBittorrent and SABnzbd, first create a category named `books` in the client. Press Diagnose on the client in Bindery to check the connection and folders.
 
 
