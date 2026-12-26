@@ -8,7 +8,7 @@ services:
       PROXY_AUTH_WHITELIST: "/,/join,/join/*,/health"
 
   server:
-    image: ghcr.io/thomascogez/blood-drop:0.1.0
+    image: ghcr.io/thomascogez/blood-drop:0.1.0@sha256:e182ed1d3e796a0ff27f8d8cfd62979de57986ea85158e05fe85774e5f7b0949
     user: "1000:1000"
     restart: on-failure
     environment:
