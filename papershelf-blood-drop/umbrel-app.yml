@@ -1,0 +1,56 @@
+manifestVersion: 1.1
+id: papershelf-blood-drop
+storage:
+  dataRoot: data
+category: media
+name: Blood Drop
+version: "0.1.0"
+tagline: Send books from Bindery to your e-reader
+description: >-
+  Pick books from your Bindery library on your phone or computer, press Drop, and download them in your e-reader's web browser. No cable and no account on the reader.
+
+
+  Setup
+
+
+  Open Blood Drop and paste your Bindery key. You find it in Bindery under Settings, General, Security.
+
+
+  **On your e-reader**
+
+
+  Open `http://umbrel.local:8798` in the reader's web browser. It goes straight to the books you dropped. If the reader can't find that address, use your Umbrel's IP address instead of `umbrel.local`.
+
+
+  - Kobo gets EPUBs as KEPUB, and Kindle as MOBI
+
+  - Other readers get the files as they are
+
+  - You can also add a file from your phone or computer
+
+  - Dropped books disappear after 24 hours
+
+
+  Anyone on your network can download the books that are currently dropped. Your library itself stays behind your Umbrel login.
+releaseNotes: ""
+
+developer: Thomascogez
+website: https://github.com/Thomascogez/blood-drop
+dependencies:
+  - papershelf-bindery
+repo: https://github.com/Thomascogez/blood-drop
+support: https://github.com/Thomascogez/blood-drop/issues
+
+port: 8798
+icon: https://raw.githubusercontent.com/Thomascogez/umbrel-app-store/main/papershelf-blood-drop/icon.png
+gallery:
+  - https://raw.githubusercontent.com/Thomascogez/umbrel-app-store/main/papershelf-blood-drop/1.png
+  - https://raw.githubusercontent.com/Thomascogez/umbrel-app-store/main/papershelf-blood-drop/2.png
+  - https://raw.githubusercontent.com/Thomascogez/umbrel-app-store/main/papershelf-blood-drop/3.png
+path: ""
+
+defaultUsername: ""
+defaultPassword: ""
+
+submitter: Papershelf
+submission: https://github.com/Thomascogez/blood-drop

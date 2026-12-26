@@ -5,6 +5,7 @@ A community app store for umbrelOS.
 | App | What it does |
 |---|---|
 | [Bindery](papershelf-bindery) | Follows authors, finds ebooks and audiobooks, and files them in your library. [Upstream project](https://github.com/vavallee/bindery) |
+| [Blood Drop](papershelf-blood-drop) | Sends books from Bindery to an e-reader's web browser. Needs Bindery |
 
 ## Install
 
@@ -23,5 +24,9 @@ To update by hand:
 3. Change the tag and digest in `papershelf-bindery/docker-compose.yml`.
 4. Change `version`, `releaseNotes` and the image URLs in `papershelf-bindery/umbrel-app.yml`.
 5. From a clone of [umbrel-apps](https://github.com/getumbrel/umbrel-apps), run `npm install`, then `npm run lint:apps -- papershelf-bindery --root /path/to/this/repo --check-images`.
+
+## Blood Drop and the login
+
+Umbrel's login stays in front of the library, at `/new`. The reader pages skip it through `PROXY_AUTH_WHITELIST`. In umbrelOS 2.1.1, the rule `/` matches only `/` itself, not everything below it (`pathMatches` in `packages/umbreld/source/modules/app-gateway/app-gateway.ts`). Check this again if Umbrel changes how the list is read: `/new/api/books` must lead to the login in a private window.
 
 Don't change the store ID or app ID after installing: Umbrel uses them to find the app's data.
