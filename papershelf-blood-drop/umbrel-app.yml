@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: media
 name: Blood Drop
-version: "0.2.0"
+version: "0.2.1"
 tagline: Send books from Bindery to your e-reader
 description: >-
   Pick a book from your Bindery library on your phone or computer, press Send, and it shows up in your e-reader's web browser with a Download button. No cable, and no account on the reader.
@@ -38,14 +38,8 @@ description: >-
 
 
   Anyone on your network can download the books that are on the reader's page. Your library itself stays behind your Umbrel login.
-releaseNotes: >-
-  - Press Send under a book and it goes straight to your reader's page, which updates by itself
-
-  - Share books with someone outside your network, with a link, a code and a QR code
-
-  - The page shows an address that Kindles can open too
-
-  - A new look, and a drop that lives in it
+releaseNotes: |-
+  What changed: https://github.com/Thomascogez/blood-drop/compare/v0.2.0...v0.2.1
 
 developer: Thomascogez
 website: https://github.com/Thomascogez/blood-drop
