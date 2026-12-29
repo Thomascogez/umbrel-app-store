@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: media
 name: Bindery
-version: "1.58.0"
+version: "1.58.1"
 tagline: Follow authors and collect their ebooks and audiobooks
 description: >-
   Bindery is a book manager in the style of Sonarr and Radarr. Follow an author or add a book, and Bindery searches your indexers, sends the best release to your download client, checks that it is the right book and files it in your library.
@@ -61,7 +61,15 @@ description: >-
 
 
   Bindery sends one anonymous usage ping a day. You can turn it off in Settings, Logs.
-releaseNotes: ""
+releaseNotes: |-
+  A patch release: two search filter fixes, Hardcover genres that follow Hardcover more closely, and a round of fixes to the book page, Wanted, Import, the download client form, File Naming and phone layouts, plus a guard that keeps a book from being placed beside the library.
+
+  Before you update:
+
+  - Hardcover genres can come out in a different order, and the first one can change
+  - The author check on dash releases is stricter
+
+  What changed: https://github.com/vavallee/bindery/releases/tag/v1.58.1
 
 developer: vavallee
 website: https://github.com/vavallee/bindery
@@ -70,13 +78,13 @@ repo: https://github.com/vavallee/bindery
 support: https://github.com/vavallee/bindery/issues
 
 port: 8797
-icon: https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/web/public/icon-maskable-512.png
+icon: https://raw.githubusercontent.com/vavallee/bindery/v1.58.1/web/public/icon-maskable-512.png
 gallery:
-  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/author-detail-desktop-dark.png
-  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/books-desktop-dark.png
-  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/authors-desktop-dark.png
-  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/calendar-desktop-dark.png
-  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.0/docs/screenshots/queue-desktop-dark.png
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.1/docs/screenshots/author-detail-desktop-dark.png
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.1/docs/screenshots/books-desktop-dark.png
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.1/docs/screenshots/authors-desktop-dark.png
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.1/docs/screenshots/calendar-desktop-dark.png
+  - https://raw.githubusercontent.com/vavallee/bindery/v1.58.1/docs/screenshots/queue-desktop-dark.png
 path: ""
 
 defaultUsername: ""
